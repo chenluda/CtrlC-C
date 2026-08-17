@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 import pyperclip
 import keyboard
@@ -105,11 +106,16 @@ def toggle_strip_blankspace():
 
 
 def strip_newlines(text):
-    """Remove all types of newline characters from a string."""
+    """Merge line breaks within paragraphs while keeping paragraph separation."""
     try:
-        text = text.replace('\r\n', ' ').replace('\n', ' ').replace('\r', ' ')
-        logging.info(f"removed newlines: {text}")  # Log the stripped text
-        return text
+        # Normalize every kind of line ending to a single '\n'.
+        text = text.replace('\r\n', '\n').replace('\r', '\n')
+        # Blank lines separate paragraphs, so keep them; merge the other
+        # line breaks (line wraps inside a paragraph) into one line.
+        paragraphs = re.split(r'\n\s*\n', text)
+        stripped_text = '\n\n'.join(' '.join(paragraph.split()) for paragraph in paragraphs)
+        logging.info(f"removed newlines: {stripped_text}")  # Log the stripped text
+        return stripped_text
     except Exception as e:
         logging.error(f"Error while accessing clipboard: {e}")
         return ""
@@ -250,7 +256,7 @@ if __name__ == "__main__":
     instruction_message = (
         "欢迎使用 CtrlC+C ！\n"
         "\n"
-        "【按住 Ctrl 键并按 C 键两次】以复制文本并删除换行。\n"
+        "【按住 Ctrl 键并按 C 键两次】以复制文本并删除换行，同时保留段落分隔。\n"
         "\n"
         "如有问题，请联系：chenluda01@gmail.com"
     )
